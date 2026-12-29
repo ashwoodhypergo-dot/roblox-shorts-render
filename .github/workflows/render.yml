@@ -1,0 +1,57 @@
+name: Render Roblox Short (05_lies_steam)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: animated-shorts-kit/code/package-lock.json
+
+      - name: Setup Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install FFmpeg and Devanagari fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fontconfig
+          fc-cache -fv > /dev/null 2>&1 || true
+
+      - name: Install npm dependencies
+        working-directory: animated-shorts-kit/code
+        run: npm install --no-audit --no-fund
+
+      - name: Run engine gates
+        working-directory: animated-shorts-kit/code
+        env:
+          VIDEO: 05_lies_steam
+        run: VIDEO=05_lies_steam npm run gates
+
+      - name: Render final MP4 (05_lies_steam_v1.mp4)
+        working-directory: animated-shorts-kit/code
+        env:
+          VIDEO: 05_lies_steam
+        run: |
+          mkdir -p out
+          VIDEO=05_lies_steam npx remotion render src/index.ts Preview out/05_lies_steam_v1.mp4 --gl=swangle --timeout=120000
+
+      - name: Upload rendered MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 05_lies_steam_v1
+          path: animated-shorts-kit/code/out/05_lies_steam_v1.mp4
+          if-no-files-found: error
+          retention-days: 30

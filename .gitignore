@@ -1,0 +1,7 @@
+node_modules/
+out/
+.remotion/
+animated-shorts-kit/code/public/05_lies_steam/narrator_raw.mp3
+animated-shorts-kit/code/public/05_lies_steam/narrator_tight.wav
+*.log
+.DS_Store
